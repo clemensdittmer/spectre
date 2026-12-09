@@ -5,6 +5,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "DataStructures/Tensor/EagerMath/Norms.hpp"
@@ -55,6 +57,7 @@
 #include "NumericalAlgorithms/DiscontinuousGalerkin/Formulation.hpp"
 #include "NumericalAlgorithms/DiscontinuousGalerkin/Tags.hpp"
 #include "NumericalAlgorithms/LinearOperators/Filters/Factory.hpp"
+#include "NumericalAlgorithms/LinearOperators/Filters/SphericalShell.hpp"
 #include "NumericalAlgorithms/LinearOperators/Filters/Tag.hpp"
 #include "Options/Protocols/FactoryCreation.hpp"
 #include "Options/String.hpp"
@@ -178,27 +181,45 @@ struct EvolutionMetavars {
   using non_tensor_compute_tags =
       tmpl::list<::Events::Tags::ObserverMeshCompute<volume_dim>,
                  deriv_compute>;
-
+  template <size_t SphereIndex>
   struct Spheres : tt::ConformsTo<intrp::protocols::InterpolationTargetTag> {
-    static std::string name() { return "Spheres"; }
+    static std::string name() { return "Sphere" + std::to_string(SphereIndex); }
+
     using temporal_id = ::Tags::Time;
     using vars_to_interpolate_to_target =
         tmpl::list<CurvedScalarWave::Tags::Psi,
                    domain::Tags::Coordinates<volume_dim, Frame::Inertial>>;
     using compute_items_on_target = tmpl::list<>;
     using compute_target_points =
-        intrp::TargetPoints::Sphere<Spheres, Frame::Inertial>;
+        intrp::TargetPoints::Sphere<Spheres<SphereIndex>, Frame::Inertial>;
     using post_interpolation_callbacks =
         tmpl::list<intrp::callbacks::ObserveSurfaceData<
-            tmpl::list<CurvedScalarWave::Tags::Psi>, Spheres, Frame::Inertial>>;
+            tmpl::list<CurvedScalarWave::Tags::Psi>, Spheres<SphereIndex>,
+            Frame::Inertial>>;
     template <typename metavariables>
     using interpolating_component = typename metavariables::dg_element_array;
   };
 
-  using interpolation_target_tags = tmpl::list<Spheres>;
+  using interpolation_target_tags =
+      tmpl::list<Spheres<0>, Spheres<1>, Spheres<2>, Spheres<3>, Spheres<4>>;
   using interpolator_source_vars =
       tmpl::list<CurvedScalarWave::Tags::Psi,
                  domain::Tags::Coordinates<volume_dim, Frame::Inertial>>;
+
+  template <typename... Locations>
+  static auto make_interpolation_events(tmpl::list<Locations...>)
+      -> tmpl::list<intrp::Events::InterpolateWithoutInterpComponent<
+          volume_dim, Locations, interpolator_source_vars>...>;
+  using interpolation_events =
+      decltype(make_interpolation_events(interpolation_target_tags{}));
+
+  template <typename... Locations>
+  static auto make_interpolation_target_components(tmpl::list<Locations...>)
+      -> tmpl::list<
+          intrp::InterpolationTarget<EvolutionMetavars, Locations>...>;
+  using interpolation_target_components =
+      decltype(make_interpolation_target_components(
+          interpolation_target_tags{}));
 
   struct factory_creation
       : tt::ConformsTo<Options::protocols::FactoryCreation> {
@@ -215,8 +236,9 @@ struct EvolutionMetavars {
         tmpl::pair<Event,
                    tmpl::flatten<tmpl::list<
                        Events::time_events<system>, Events::Completion,
-                       intrp::Events::InterpolateWithoutInterpComponent<
-                           volume_dim, Spheres, interpolator_source_vars>,
+                       //    intrp::Events::InterpolateWithoutInterpComponent<
+                       //        volume_dim, Spheres, interpolator_source_vars>,
+                       interpolation_events,
                        dg::Events::field_observations<
                            volume_dim, observe_fields, non_tensor_compute_tags>,
                        dg::Events::ObserveTimeStepVolume<system>>>>,
@@ -243,10 +265,14 @@ struct EvolutionMetavars {
                    tmpl::flatten<tmpl::list<
                        Triggers::logical_triggers, Triggers::time_triggers,
                        Triggers::OrbitRadius, Triggers::InsideHorizon>>>,
-        tmpl::pair<Filters::Filter<volume_dim,
-                                   typename system::variables_tag::tags_list>,
-                   Filters::all_filters<
-                       volume_dim, typename system::variables_tag::tags_list>>>;
+        tmpl::pair<
+            Filters::Filter<volume_dim,
+                            typename system::variables_tag::tags_list>,
+            tmpl::append<
+                Filters::all_filters<volume_dim,
+                                     typename system::variables_tag::tags_list>,
+                tmpl::list<Filters::SphericalShell<
+                    typename system::variables_tag::tags_list>>>>>;
   };
   using observed_reduction_data_tags = observers::collect_reduction_data_tags<
       tmpl::at<typename factory_creation::factory_classes, Event>>;
@@ -375,7 +401,8 @@ struct EvolutionMetavars {
   using component_list = tmpl::flatten<tmpl::list<
       observers::Observer<EvolutionMetavars>,
       observers::ObserverWriter<EvolutionMetavars>,
-      intrp::InterpolationTarget<EvolutionMetavars, Spheres>,
+      //   intrp::InterpolationTarget<EvolutionMetavars, Spheres>,
+      interpolation_target_components,
       CurvedScalarWave::Worldtube::WorldtubeSingleton<EvolutionMetavars>,
       dg_element_array>>;
 
