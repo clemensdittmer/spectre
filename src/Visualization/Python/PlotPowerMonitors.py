@@ -133,6 +133,15 @@ def _sw_sh_monitors(names: Sequence[str]):
         names, _SW_TENSOR_TYPES, sw_shell_power_monitors, sw_b3_power_monitors
     )
 
+def _csw_sh_monitors(names: Sequence[str]):
+    from spectre.Evolution.Systems.CurvedScalarWave import (
+        sw_b3_power_monitors,
+        sw_shell_power_monitors,
+    )
+
+    return _sh_monitors(
+        names, _SW_TENSOR_TYPES, sw_shell_power_monitors, sw_b3_power_monitors
+    )
 
 def _st_sh_monitors(names: Sequence[str]):
     """ScalarTensor evolves the GH variables together with the
@@ -140,7 +149,8 @@ def _st_sh_monitors(names: Sequence[str]):
     element and label the latter with their `Csw(...)` names."""
     num_gh_variables = len(_GH_VARIABLES)
     gh_components, get_gh_monitors = _gh_sh_monitors(names[:num_gh_variables])
-    csw_components, get_csw_monitors = _sw_sh_monitors(names[num_gh_variables:])
+    csw_components, get_csw_monitors = _csw_sh_monitors(names[num_gh_variables:]
+                                                        )
     num_gh_components = len(gh_components)
 
     def get_monitors(tensor_data, mesh, *args):
@@ -177,7 +187,7 @@ _SH_SYSTEMS = {
     },
     "csw": {
         "variables": _SW_VARIABLES,
-        "monitors": _sw_sh_monitors,
+        "monitors": _csw_sh_monitors,
     },
     "st": {
         "variables": _ST_VARIABLES,
@@ -317,6 +327,7 @@ def _detect_sh_system(open_h5_file, volfile) -> str:
                 return "gh"
 
     # Fall back to component inspection
+    ## If CSW detection fails above, this fallback with not catch it
     obs_ids = volfile.list_observation_ids()
     if obs_ids:
         components = set(volfile.list_tensor_components(obs_ids[0]))

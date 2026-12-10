@@ -3,7 +3,6 @@
 
 #include <pybind11/pybind11.h>
 
-#include "Evolution/Systems/CurvedScalarWave/Python/FilledSpherePowerMonitor.hpp"
 #include "Evolution/Systems/CurvedScalarWave/Python/SphericalShellPowerMonitor.hpp"
 #include "Utilities/ErrorHandling/SegfaultHandler.hpp"
 
@@ -16,8 +15,6 @@ PYBIND11_MODULE(_Pybindings, m) {  // NOLINT
   py::module_::import("spectre.Domain");
   py::module_::import("spectre.Spectral");
 
-  CurvedScalarWave::power_monitor::py_bindings::
-      bind_filled_sphere_power_monitor(m);
   CurvedScalarWave::power_monitor::py_bindings::
       bind_spherical_shell_power_monitor(m);
 }

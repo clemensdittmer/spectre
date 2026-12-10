@@ -63,7 +63,7 @@ void fill_sw_cart_to_sphere_matrix(gsl::not_null<SwCartToSphereMatrix*> matrix,
 SwShellPowerMonitors sw_shell_power_monitors(
     gsl::not_null<SwCartToSphereMatrix*> cart_to_sphere_matrix,
     const Variables<
-        ylm::TensorYlm::filter_detail::sw_vars_list<Frame::Inertial>>& sw_vars,
+        ylm::TensorYlm::filter_detail::csw_vars_list<Frame::Inertial>>& sw_vars,
     const Mesh<3>& mesh,
     const InverseJacobian<DataVector, 3, Frame::Inertial, Frame::Grid>&
         jac_inertial_to_grid);

@@ -97,7 +97,7 @@ py::dict sw_shell_power_monitors_from_jacobian(
     const CurvedScalarWave::Tags::Phi<3>::type& phi, const Mesh<3>& mesh,
     const InverseJacobian<DataVector, 3, Frame::Inertial, Frame::Grid>&
         jac_inertial_to_grid) {
-  Variables<ylm::TensorYlm::filter_detail::sw_vars_list<Frame::Inertial>>
+  Variables<ylm::TensorYlm::filter_detail::csw_vars_list<Frame::Inertial>>
       sw_vars{mesh.number_of_grid_points()};
   get<CurvedScalarWave::Tags::Psi>(sw_vars) = psi;
   get<CurvedScalarWave::Tags::Pi>(sw_vars) = pi;

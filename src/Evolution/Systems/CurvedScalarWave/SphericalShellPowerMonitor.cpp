@@ -40,7 +40,7 @@ void fill_sw_cart_to_sphere_matrix(
 SwShellPowerMonitors sw_shell_power_monitors(
     const gsl::not_null<SwCartToSphereMatrix*> cart_to_sphere_matrix,
     const Variables<
-        ylm::TensorYlm::filter_detail::sw_vars_list<Frame::Inertial>>& sw_vars,
+        ylm::TensorYlm::filter_detail::csw_vars_list<Frame::Inertial>>& sw_vars,
     const Mesh<3>& mesh,
     const InverseJacobian<DataVector, 3, Frame::Inertial, Frame::Grid>&
         jac_inertial_to_grid) {
@@ -86,19 +86,19 @@ SwShellPowerMonitors sw_shell_power_monitors(
   // Frame-transform the variables: Psi and Pi are scalars (unchanged);
   // Phi_i is transformed from the inertial to the grid frame.
   namespace fd = ylm::TensorYlm::filter_detail;
-  Variables<fd::sw_vars_list<Frame::Grid>> sw_grid_frame(n_phys);
+  Variables<fd::csw_vars_list<Frame::Grid>> sw_grid_frame(n_phys);
   fd::transform_spatial_tensors_to_different_frame_without_hessians<
       Frame::Inertial, Frame::Grid>(make_not_null(&sw_grid_frame), sw_vars,
                                     jac_inertial_to_grid);
 
   // SH analysis (nodal to modal) in the angular directions.
-  Variables<fd::sw_vars_list<Frame::Grid>> sw_modal(n_spec);
+  Variables<fd::csw_vars_list<Frame::Grid>> sw_modal(n_spec);
   fd::nodal_to_modal_ylm(make_not_null(&sw_modal), sw_grid_frame, spherepack,
                          radial_extents);
 
   // Apply Cartesian-to-TensorYlm transform to the Phi SH coefficients.
   // Psi and Pi are scalars and need no further basis transformation.
-  Variables<fd::sw_vars_list<Frame::Grid>> phi_tensor_ylm_vars(n_spec);
+  Variables<fd::csw_vars_list<Frame::Grid>> phi_tensor_ylm_vars(n_spec);
   for (auto& comp :
        get<CurvedScalarWave::Tags::Phi<3, Frame::Grid>>(phi_tensor_ylm_vars)) {
     comp = 0.0;
