@@ -12,6 +12,7 @@ spectre_target_sources(
   Characteristics.cpp
   Constraints.cpp
   SpectralFilter.cpp
+  SphericalShellPowerMonitor.cpp
   TimeDerivative.cpp
   )
 
@@ -27,6 +28,7 @@ spectre_target_headers(
   Constraints.hpp
   Initialize.hpp
   PsiSquared.hpp
+  SphericalShellPowerMonitor.hpp
   System.hpp
   Tags.hpp
   TagsDeclarations.hpp
@@ -54,4 +56,5 @@ add_subdirectory(Actions)
 add_subdirectory(BoundaryConditions)
 add_subdirectory(BoundaryCorrections)
 add_subdirectory(Instantiations)
+add_subdirectory(Python)
 add_subdirectory(Worldtube)
