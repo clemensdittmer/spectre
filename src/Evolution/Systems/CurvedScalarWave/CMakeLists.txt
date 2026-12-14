@@ -11,6 +11,7 @@ spectre_target_sources(
   ApplyTensorYlmFilter.cpp
   Characteristics.cpp
   Constraints.cpp
+  FilledSpherePowerMonitor.cpp
   SpectralFilter.cpp
   SphericalShellPowerMonitor.cpp
   TimeDerivative.cpp
@@ -26,6 +27,7 @@ spectre_target_headers(
   Characteristics.hpp
   CalculateGrVars.hpp
   Constraints.hpp
+  FilledSpherePowerMonitor.hpp
   Initialize.hpp
   PsiSquared.hpp
   SphericalShellPowerMonitor.hpp
